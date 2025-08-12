@@ -10,11 +10,11 @@ setup(
     name="po-so-compare",
     version="0.1.0",
     author="Erik Ahlgren",
-    author_email="your.email@example.com",
+    author_email="",
     description="A tool for comparing Purchase Orders and Sales Orders from PDF documents",
     long_description=long_description,
     long_description_content_type="text/markdown",
-    url="https://github.com/yourusername/po-so-compare",
+    url="https://github.com/BarrelPixel/po-so-compare",
     packages=find_packages(where="src"),
     package_dir={"": "src"},
     classifiers=[

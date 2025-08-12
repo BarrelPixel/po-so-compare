@@ -22,7 +22,7 @@ A Python-based tool for automatically comparing Purchase Orders (PO) and Sales O
 
 1. Clone the repository:
 ```bash
-git clone https://github.com/yourusername/po-so-compare.git
+git clone https://github.com/BarrelPixel/po-so-compare.git
 cd po-so-compare
 ```
 
