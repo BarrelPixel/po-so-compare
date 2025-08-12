@@ -115,9 +115,9 @@ field_mappings:
 # Tolerance settings
 tolerances:
   quantity:
-    default: 0.01  # 1% tolerance
+    default: 0.005  # 0.5% tolerance
     strict: 0.001  # 0.1% for strict matching
-    loose: 0.05    # 5% for loose matching
+    loose: 0.01    # 1% for loose matching
   
   price:
     default: 0.01  # 1 cent or 1% (whichever is greater)

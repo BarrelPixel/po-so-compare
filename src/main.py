@@ -111,8 +111,8 @@ def cli():
 @click.option('--output', '-o', help='Output file path for report')
 @click.option('--format', '-f', type=click.Choice(['console', 'excel', 'json']), 
               default='console', help='Output format')
-@click.option('--quantity-tolerance', default=0.01, type=float,
-              help='Acceptable quantity variance (default: 1%)')
+@click.option('--quantity-tolerance', default=0.005, type=float,
+              help='Acceptable quantity variance (default: 0.5%)')
 @click.option('--price-tolerance', default=0.05, type=float,
               help='Acceptable price variance (default: 5%)')
 @click.option('--description-threshold', default=0.85, type=float,
