@@ -51,31 +51,31 @@ class Reporter:
         table.add_row(
             "Perfect Matches", 
             str(summary['perfect_matches']),
-            "✅" if summary['perfect_matches'] > 0 else "➖"
+            "OK" if summary['perfect_matches'] > 0 else "-"
         )
         
         table.add_row(
             "Quantity Mismatches",
             str(summary['quantity_mismatches']),
-            "⚠️" if summary['quantity_mismatches'] > 0 else "✅"
+            "WARN" if summary['quantity_mismatches'] > 0 else "OK"
         )
         
         table.add_row(
             "Price Mismatches",
             str(summary['price_mismatches']),
-            "⚠️" if summary['price_mismatches'] > 0 else "✅"
+            "WARN" if summary['price_mismatches'] > 0 else "OK"
         )
         
         table.add_row(
             "Unmatched PO Items",
             str(summary['unmatched_po_items']),
-            "❌" if summary['unmatched_po_items'] > 0 else "✅"
+            "ERR" if summary['unmatched_po_items'] > 0 else "OK"
         )
         
         table.add_row(
             "Unmatched SO Items",
             str(summary['unmatched_so_items']),
-            "❌" if summary['unmatched_so_items'] > 0 else "✅"
+            "ERR" if summary['unmatched_so_items'] > 0 else "OK"
         )
         
         self.console.print(table)
@@ -89,38 +89,38 @@ class Reporter:
         """
         # Print perfect matches
         if result.matched_items:
-            self.console.print("\n[bold green]✅ Perfect Matches:[/bold green]")
+            self.console.print("\n[bold green]Perfect Matches:[/bold green]")
             for po_item, so_item in result.matched_items:
-                self.console.print(f"  • {po_item.item_code or po_item.description}: {po_item.quantity} units")
+                self.console.print(f"  - {po_item.item_code or po_item.description}: {po_item.quantity} units")
         
         # Print quantity mismatches
         if result.quantity_mismatches:
-            self.console.print("\n[bold yellow]⚠️ Quantity Mismatches:[/bold yellow]")
+            self.console.print("\n[bold yellow]Quantity Mismatches:[/bold yellow]")
             for po_item, so_item in result.quantity_mismatches:
                 self.console.print(
-                    f"  • {po_item.item_code or po_item.description}: "
+                    f"  - {po_item.item_code or po_item.description}: "
                     f"PO={po_item.quantity}, SO={so_item.quantity}"
                 )
         
         # Print price mismatches
         if result.price_mismatches:
-            self.console.print("\n[bold yellow]⚠️ Price Mismatches:[/bold yellow]")
+            self.console.print("\n[bold yellow]Price Mismatches:[/bold yellow]")
             for po_item, so_item in result.price_mismatches:
                 self.console.print(
-                    f"  • {po_item.item_code or po_item.description}: "
+                    f"  - {po_item.item_code or po_item.description}: "
                     f"PO=${po_item.unit_price:.2f}, SO=${so_item.unit_price:.2f}"
                 )
         
         # Print unmatched items
         if result.unmatched_po_items:
-            self.console.print("\n[bold red]❌ Unmatched PO Items:[/bold red]")
+            self.console.print("\n[bold red]Unmatched PO Items:[/bold red]")
             for item in result.unmatched_po_items:
-                self.console.print(f"  • {item.item_code or item.description}: {item.quantity} units")
+                self.console.print(f"  - {item.item_code or item.description}: {item.quantity} units")
         
         if result.unmatched_so_items:
-            self.console.print("\n[bold red]❌ Unmatched SO Items:[/bold red]")
+            self.console.print("\n[bold red]Unmatched SO Items:[/bold red]")
             for item in result.unmatched_so_items:
-                self.console.print(f"  • {item.item_code or item.description}: {item.quantity} units")
+                self.console.print(f"  - {item.item_code or item.description}: {item.quantity} units")
     
     def export_to_excel(self, result: ComparisonResult, output_path: str):
         """
@@ -205,7 +205,7 @@ class Reporter:
                 unmatched_df = pd.DataFrame(unmatched_data)
                 unmatched_df.to_excel(writer, sheet_name='Unmatched Items', index=False)
         
-        self.console.print(f"\n[green]✅ Report exported to: {output_path}[/green]")
+        self.console.print(f"\n[green]Report exported to: {output_path}[/green]")
     
     def export_to_json(self, result: ComparisonResult, output_path: str):
         """
@@ -253,7 +253,7 @@ class Reporter:
         with open(output_path, 'w') as f:
             json.dump(export_data, f, indent=2)
         
-        self.console.print(f"\n[green]✅ Report exported to: {output_path}[/green]")
+        self.console.print(f"\n[green]Report exported to: {output_path}[/green]")
     
     def _item_to_dict(self, item: LineItem) -> dict:
         """Convert LineItem to dictionary"""

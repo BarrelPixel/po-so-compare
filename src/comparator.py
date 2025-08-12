@@ -8,7 +8,8 @@ from document_models import (
     PurchaseOrder, 
     SalesOrder, 
     LineItem, 
-    ComparisonResult
+    ComparisonResult,
+    UnitConverter
 )
 
 
@@ -144,7 +145,7 @@ class OrderComparator:
     
     def _prices_match(self, po_item: LineItem, so_item: LineItem) -> bool:
         """
-        Check if prices match within tolerance
+        Check if prices match within tolerance, handling unit conversions
         
         Args:
             po_item: PO line item
@@ -153,15 +154,28 @@ class OrderComparator:
         Returns:
             True if prices match within tolerance
         """
-        if po_item.unit_price == so_item.unit_price:
+        po_price = po_item.unit_price
+        so_price = so_item.unit_price
+        
+        # If units are different, need to adjust price comparison
+        if po_item.unit != so_item.unit:
+            conversion_factor = po_item.conversion_factor or so_item.conversion_factor or 25.68
+            
+            # If PO is in sqft and SO is in CTN, convert SO price to per sqft
+            if po_item.unit == 'sqft' and so_item.unit == 'ctn':
+                so_price = so_item.unit_price / conversion_factor
+            # If PO is in CTN and SO is in sqft, convert PO price to per sqft
+            elif po_item.unit == 'ctn' and so_item.unit == 'sqft':
+                po_price = po_item.unit_price / conversion_factor
+        
+        if po_price == so_price:
             return True
         
-        if po_item.unit_price == 0 or so_item.unit_price == 0:
-            # If either price is 0, consider it a mismatch
+        if po_price == 0 or so_price == 0:
             return False
         
-        diff = abs(po_item.unit_price - so_item.unit_price)
-        avg = (po_item.unit_price + so_item.unit_price) / 2
+        diff = abs(po_price - so_price)
+        avg = (po_price + so_price) / 2
         
         return (diff / avg) <= self.price_tolerance
     

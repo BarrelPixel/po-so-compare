@@ -1,0 +1,152 @@
+# Unit Conversion Configuration
+# Define conversion factors between different units
+
+unit_conversions:
+  # Flooring specific conversions
+  flooring:
+    # Carton to square feet conversions by product line
+    ctn_to_sqft:
+      default: 25.68  # Default conversion if not specified
+      EVOLV: 25.68    # EVOLV Collection standard
+      patterns:
+        # Pattern matching for extracting conversion from description
+        # e.g., "Mother Nature (25.68 sq.ft/CTN)"
+        - pattern: '\((\d+\.?\d*)\s*sq\.?ft\.?/CTN\)'
+          group: 1
+        - pattern: '(\d+\.?\d*)\s*sf/ctn'
+          group: 1
+    
+    # Box to square feet (alternative naming)
+    box_to_sqft:
+      default: 25.68
+    
+    # Cases to square feet
+    case_to_sqft:
+      default: 25.68
+
+  # Weight conversions (if needed)
+  weight:
+    lbs_to_kg: 0.453592
+    kg_to_lbs: 2.20462
+
+  # Length conversions
+  length:
+    ft_to_m: 0.3048
+    m_to_ft: 3.28084
+    in_to_cm: 2.54
+    cm_to_in: 0.393701
+
+# Company name aliases for matching
+company_aliases:
+  TrueTouch:
+    - "TrueTouch Floors"
+    - "True Touch Flooring"
+    - "TrueTouch Flooring"
+    - "Ocean Networking & Int'l Trade LLC d/b/a TrueTouch Floors"
+    - "Ocean Networking & Int'l Trade LLC"
+    - "ONIT"
+  
+  Diamond_Living:
+    - "Diamond Living, LLC"
+    - "Diamond Living LLC"
+    - "DIAMOND LIVING"
+    - "DiamondLiving"
+  
+  Wood_Floors_Plus:
+    - "Wood Floors Plus Wholesalers Inc"
+    - "Wood Floors Plus"
+    - "WFP"
+
+# Field mapping for different document formats
+field_mappings:
+  purchase_order:
+    order_number:
+      - "P.O. No."
+      - "PO Number"
+      - "Purchase Order #"
+      - "PO#"
+    
+    vendor:
+      - "Vendor"
+      - "Supplier"
+      - "Sold By"
+    
+    quantity:
+      - "Qty"
+      - "Quantity"
+      - "Ordered"
+      - "Qnty"
+    
+    item_code:
+      - "Item"
+      - "SKU"
+      - "Part #"
+      - "Product Code"
+    
+    unit_price:
+      - "Rate"
+      - "Price"
+      - "Unit Price"
+      - "Cost"
+  
+  sales_order:
+    order_number:
+      - "S.O. No."
+      - "SO Number"
+      - "Sales Order #"
+      - "SO#"
+    
+    customer:
+      - "Name / Address"
+      - "Bill To"
+      - "Customer"
+      - "Sold To"
+    
+    quantity:
+      - "Ordered"
+      - "Qty"
+      - "Quantity"
+    
+    unit_of_measure:
+      - "U/M"
+      - "UOM"
+      - "Unit"
+
+# Tolerance settings
+tolerances:
+  quantity:
+    default: 0.01  # 1% tolerance
+    strict: 0.001  # 0.1% for strict matching
+    loose: 0.05    # 5% for loose matching
+  
+  price:
+    default: 0.01  # 1 cent or 1% (whichever is greater)
+    strict: 0.001
+    loose: 0.05
+  
+  # Special handling for unit conversion rounding
+  conversion_rounding:
+    decimal_places: 2
+    method: "round"  # round, floor, ceil
+
+# Document parsing settings
+parsing:
+  # Patterns for identifying document types
+  document_type_patterns:
+    purchase_order:
+      - "Purchase Order"
+      - "P.O."
+      - "PO Number"
+    sales_order:
+      - "Sales Order"
+      - "S.O."
+      - "SO Number"
+  
+  # Table detection settings
+  table_detection:
+    min_columns: 3
+    min_rows: 1
+    header_patterns:
+      - ["Item", "Description", "Qty"]
+      - ["SKU", "Product", "Quantity"]
+      - ["Part", "Description", "Ordered"]

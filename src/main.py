@@ -11,66 +11,92 @@ import click
 from rich.console import Console
 
 from pdf_parser import PDFParser
-from document_models import PurchaseOrder, SalesOrder, LineItem
+from document_models import PurchaseOrder, SalesOrder, LineItem, OrderDocument
 from comparator import OrderComparator
 from reporter import Reporter
-
+from exceptions import DocumentExtractionError
+from utils import safe_float_conversion, validate_file_path
+from logger import setup_logger, setup_application_logging
+from typing import Union
 
 console = Console()
+logger = setup_logger('main')
+
+
+def parse_document(file_path: str, document_type: str = 'AUTO') -> OrderDocument:
+    """
+    Parse document from PDF with automatic type detection
+    
+    Args:
+        file_path: Path to PDF file
+        document_type: Document type ('PO', 'SO', or 'AUTO' for automatic detection)
+    
+    Returns:
+        Parsed document (PurchaseOrder or SalesOrder)
+    
+    Raises:
+        DocumentExtractionError: If parsing fails
+    """
+    try:
+        # Validate file path
+        file_path = validate_file_path(file_path)
+        logger.info(f"Parsing document: {file_path}")
+        
+        # Initialize parser
+        parser = PDFParser(str(file_path))
+        
+        # Auto-detect document type if needed
+        if document_type == 'AUTO':
+            detected_type = parser.detect_document_type()
+            document_type = 'PO' if detected_type == 'PO' else 'SO'
+            logger.info(f"Auto-detected document type: {document_type}")
+        
+        # Extract order information
+        order_info = parser.extract_order_info()
+        
+        # Create appropriate document type
+        if document_type.upper() == 'PO':
+            document = PurchaseOrder(
+                document_number=order_info.get('order_number', 'Unknown'),
+                vendor_name=order_info.get('vendor', ''),
+            )
+        else:
+            document = SalesOrder(
+                document_number=order_info.get('order_number', 'Unknown'),
+                customer_name=order_info.get('customer', ''),
+            )
+        
+        # Extract and add line items
+        line_items_data = parser.extract_line_items()
+        logger.debug(f"Extracted {len(line_items_data)} line items")
+        
+        for item_data in line_items_data:
+            line_item = LineItem(
+                item_code=item_data.get('item', ''),
+                description=item_data.get('description', ''),
+                quantity=safe_float_conversion(item_data.get('quantity', 0)),
+                unit=item_data.get('unit', 'pcs'),
+                unit_price=safe_float_conversion(item_data.get('price', 0)),
+                total_price=safe_float_conversion(item_data.get('total', 0))
+            )
+            document.add_line_item(line_item)
+        
+        logger.info(f"Successfully parsed {document_type}: {document.document_number} with {len(document.line_items)} items")
+        return document
+        
+    except Exception as e:
+        logger.error(f"Failed to parse document {file_path}: {e}")
+        raise DocumentExtractionError(f"Failed to parse document: {e}")
 
 
 def parse_po(file_path: str) -> PurchaseOrder:
-    """Parse Purchase Order from PDF"""
-    parser = PDFParser(file_path)
-    
-    # Extract order information
-    order_info = parser.extract_order_info()
-    
-    po = PurchaseOrder(
-        document_number=order_info.get('order_number', 'Unknown'),
-        vendor_name=order_info.get('vendor', ''),
-    )
-    
-    # Extract line items
-    line_items_data = parser.extract_line_items()
-    for item_data in line_items_data:
-        line_item = LineItem(
-            item_code=item_data.get('item'),
-            description=item_data.get('description', ''),
-            quantity=float(item_data.get('quantity', 0)),
-            unit_price=float(item_data.get('price', 0)),
-            total_price=float(item_data.get('total', 0))
-        )
-        po.add_line_item(line_item)
-    
-    return po
+    """Parse Purchase Order from PDF (backward compatibility)"""
+    return parse_document(file_path, 'PO')
 
 
 def parse_so(file_path: str) -> SalesOrder:
-    """Parse Sales Order from PDF"""
-    parser = PDFParser(file_path)
-    
-    # Extract order information
-    order_info = parser.extract_order_info()
-    
-    so = SalesOrder(
-        document_number=order_info.get('order_number', 'Unknown'),
-        customer_name=order_info.get('customer', ''),
-    )
-    
-    # Extract line items
-    line_items_data = parser.extract_line_items()
-    for item_data in line_items_data:
-        line_item = LineItem(
-            item_code=item_data.get('item'),
-            description=item_data.get('description', ''),
-            quantity=float(item_data.get('quantity', 0)),
-            unit_price=float(item_data.get('price', 0)),
-            total_price=float(item_data.get('total', 0))
-        )
-        so.add_line_item(line_item)
-    
-    return so
+    """Parse Sales Order from PDF (backward compatibility)"""
+    return parse_document(file_path, 'SO')
 
 
 @click.group()
@@ -92,6 +118,8 @@ def cli():
 @click.option('--description-threshold', default=0.85, type=float,
               help='Minimum similarity for description matching (default: 85%)')
 @click.option('--detailed', '-d', is_flag=True, help='Show detailed comparison')
+@click.option('--debug', is_flag=True, help='Enable debug logging')
+@click.option('--log-dir', default='logs', help='Directory for log files')
 def compare(
     po_file: str,
     so_file: str,
@@ -100,9 +128,16 @@ def compare(
     quantity_tolerance: float,
     price_tolerance: float,
     description_threshold: float,
-    detailed: bool
+    detailed: bool,
+    debug: bool,
+    log_dir: str
 ):
     """Compare a Purchase Order with a Sales Order"""
+    
+    # Setup logging if debug mode
+    if debug:
+        setup_application_logging(log_dir, debug=True)
+        logger.info("Debug logging enabled")
     
     console.print(f"\n[bold blue]Comparing documents...[/bold blue]")
     console.print(f"PO: {po_file}")
@@ -112,11 +147,11 @@ def compare(
         # Parse documents
         with console.status("Parsing Purchase Order..."):
             po = parse_po(po_file)
-            console.print(f"[green]✓[/green] Parsed PO: {po.document_number} ({len(po.line_items)} items)")
+            console.print(f"[green]OK[/green] Parsed PO: {po.document_number} ({len(po.line_items)} items)")
         
         with console.status("Parsing Sales Order..."):
             so = parse_so(so_file)
-            console.print(f"[green]✓[/green] Parsed SO: {so.document_number} ({len(so.line_items)} items)")
+            console.print(f"[green]OK[/green] Parsed SO: {so.document_number} ({len(so.line_items)} items)")
         
         # Compare documents
         with console.status("Comparing documents..."):
@@ -143,10 +178,10 @@ def compare(
         
         # Exit with appropriate code
         if result.has_discrepancies:
-            console.print("\n[yellow]⚠️ Discrepancies found![/yellow]")
+            console.print("\n[yellow]WARNING: Discrepancies found![/yellow]")
             sys.exit(1)
         else:
-            console.print("\n[green]✅ All items match perfectly![/green]")
+            console.print("\n[green]SUCCESS: All items match perfectly![/green]")
             sys.exit(0)
     
     except FileNotFoundError as e:
