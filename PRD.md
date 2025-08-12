@@ -74,6 +74,29 @@ PO-SO Compare is a document verification system designed to automatically compar
   - Warning: Price variance >5%, quantity variance 1-10%
   - Info: Minor description differences
 
+#### 3.1.5 Batch Processing via Directory Scanning
+- **Directory-Based Processing**:
+  - Scan a single directory containing both POs and SOs
+  - Automatic document type detection (PO vs SO)
+  - Intelligent pairing of related documents
+- **Auto-Matching Algorithm**:
+  - Primary: Match by PO reference number found in SO
+  - Secondary: Match by similar order totals and dates
+  - Tertiary: Match by customer/vendor relationships
+  - Confidence scoring for each proposed match
+- **Processing Workflow**:
+  1. Scan directory for all PDF files
+  2. Classify each PDF as PO or SO
+  3. Extract key identifiers from each document
+  4. Run matching algorithm to pair POs with SOs
+  5. Process all matched pairs
+  6. Report unmatched/orphan documents
+- **Output Organization**:
+  - Consolidated Excel report with all comparisons
+  - Summary statistics dashboard
+  - Separate sheets for matches, mismatches, and orphans
+  - Processing log with timestamps
+
 ### 3.2 Reporting Features
 
 #### 3.2.1 Comparison Summary
@@ -100,18 +123,22 @@ PO-SO Compare is a document verification system designed to automatically compar
 - Drag-and-drop file upload
 - File selection dialog
 - Batch processing support (multiple document pairs)
+- Directory scanning with pattern matching
+- CSV/JSON input for bulk operations
 
 #### 3.3.2 Results Display
 - Summary dashboard
 - Detailed comparison table
 - Visual indicators (checkmarks, warnings, errors)
 - Filtering and sorting capabilities
+- Batch results overview with drill-down
 
 #### 3.3.3 Configuration Panel
 - Matching threshold adjustment
 - Tolerance settings
 - Field mapping customization
 - Report template selection
+- Auto-matching rules configuration
 
 ## 4. Non-Functional Requirements
 
@@ -179,6 +206,12 @@ PO-SO Compare is a document verification system designed to automatically compar
 ### 6.4 Warehouse Manager
 "As a warehouse manager, I want to receive alerts about missing items so that I can prevent incomplete shipments."
 
+### 6.5 Operations Manager (Batch Processing)
+"As an operations manager, I want to process an entire day's worth of POs and SOs by dropping them in a folder and getting a comprehensive report of all matches and discrepancies."
+
+### 6.6 Data Analyst
+"As a data analyst, I want to scan a directory of historical orders to identify patterns in discrepancies and generate compliance metrics."
+
 ## 7. Success Metrics
 
 ### 7.1 Key Performance Indicators (KPIs)
@@ -235,16 +268,25 @@ PO-SO Compare is a document verification system designed to automatically compar
 - Core comparison logic
 - Simple CLI interface
 - Excel export
+- Basic batch processing (CSV input)
 
-### Phase 2: Enhanced Features (Months 3-4)
+### Phase 1.5: Batch Processing Enhancement (Month 3)
+- Batch comparison of multiple document pairs
+- Directory scanning with auto-detection
+- Automatic PO-SO matching algorithm
+- Consolidated batch reporting
+- Progress tracking and error recovery
+
+### Phase 2: Enhanced Features (Months 4-5)
 - OCR support
-- Fuzzy matching
+- Fuzzy matching improvements
 - Web interface
 - Advanced reporting
+- Directory monitoring mode
 
 ### Phase 3: Enterprise Features (Months 5-6)
 - API development
-- Batch processing
+- Advanced batch processing
 - Integration capabilities
 - Performance optimization
 
@@ -279,7 +321,7 @@ PO-SO Compare is a document verification system designed to automatically compar
 
 ---
 
-**Document Version**: 1.0
-**Date**: 2025-01-12
+**Document Version**: 1.1
+**Date**: 2025-08-12
 **Author**: Product Management Team
-**Status**: Draft for Review
+**Status**: Updated with Batch Processing Requirements

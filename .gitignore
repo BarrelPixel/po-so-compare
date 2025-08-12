@@ -150,7 +150,7 @@ Thumbs.db
 sample_pdfs/
 output/
 *.pdf
-!test_data/*.pdf
+!examples/**/*.pdf
 temp/
 cache/
 logs/
@@ -158,6 +158,9 @@ logs/
 *.csv
 !test_data/*.xlsx
 !test_data/*.csv
+
+# Test files in root
+test_*.py
 
 # Configuration files with sensitive data
 config.ini
